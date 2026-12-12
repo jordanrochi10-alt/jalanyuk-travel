@@ -9,15 +9,15 @@
         <div class="min-w-0 break-words">
             <p class="font-semibold text-white mb-3">Hubungi Kami</p>
             <ul class="space-y-2 text-sm">
-                <li>WhatsApp: <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="hover:text-white underline-offset-2 hover:underline">+62 812-3456-7890</a></li>
-                <li>Email: <a href="mailto:halo@jalanyuk.id" class="hover:text-white underline-offset-2 hover:underline">halo@jalanyuk.id</a></li>
-                <li>Jl. Malioboro No. 10, Yogyakarta</li>
+                <li>WhatsApp: <a href="https://wa.me/6282177979235" target="_blank" rel="noopener noreferrer" class="hover:text-white underline-offset-2 hover:underline">082177979235</a></li>
+                <li>Email: <a href="mailto:jordanrochi10@gmail.com" class="hover:text-white underline-offset-2 hover:underline">jordanrochi10@gmail.com</a></li>
+                <li>Th residence, Tajuhalang, Bogor</li>
             </ul>
         </div>
         <div class="min-w-0">
             <p class="font-semibold text-white mb-3">Jam Layanan</p>
             <p class="text-sm">Senin - Sabtu, 08.00 - 20.00 WIB</p>
-            <a href="<?= h($WORDPRESS_URL) ?>" target="_blank" rel="noopener noreferrer"
+            <a href="https://royansyah.wuaze.com/"
                class="inline-block mt-4 text-sm font-semibold text-sunset-400 hover:text-sunset-500">Kunjungi blog kami &rarr;</a>
         </div>
     </div>

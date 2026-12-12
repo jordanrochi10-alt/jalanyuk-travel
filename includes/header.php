@@ -52,12 +52,9 @@ $navUser   = current_user();
                     <button type="submit" class="text-sm font-medium text-slate-500 hover:text-red-600 whitespace-nowrap">Keluar</button>
                 </form>
             <?php else: ?>
-                <a href="login.php" class="text-sm font-medium text-ocean-700 hover:text-ocean-600 whitespace-nowrap">Masuk</a>
-                <a href="register.php" class="text-sm font-semibold border border-ocean-600 text-ocean-600 hover:bg-ocean-50 px-3.5 py-1.5 rounded-full transition whitespace-nowrap">Daftar</a>
+                <a href="login.php" class="text-sm font-medium text-ocean-700 hover:text-ocean-600 whitespace-nowrap">Login</a>
+                <a href="register.php" class="text-sm font-semibold border border-ocean-600 text-ocean-600 hover:bg-ocean-50 px-3.5 py-1.5 rounded-full transition whitespace-nowrap">Register</a>
             <?php endif; ?>
-            <a href="<?= h($WORDPRESS_URL) ?>" target="_blank" rel="noopener noreferrer"
-               class="bg-sunset-500 hover:bg-sunset-600 text-white text-sm font-semibold px-4 py-2 rounded-full transition whitespace-nowrap">Arahkan ke WordPress</a>
-            <a href="admin/login.php" class="text-xs text-slate-400 hover:text-slate-600 whitespace-nowrap">Admin</a>
         </div>
 
         <button id="menu-btn" type="button" class="lg:hidden p-2 rounded-lg hover:bg-slate-100"
@@ -83,13 +80,10 @@ $navUser   = current_user();
             </form>
         <?php else: ?>
             <div class="grid grid-cols-2 gap-2 mb-2">
-                <a href="login.php" class="text-center border border-ocean-600 text-ocean-600 font-semibold px-4 py-2.5 rounded-full">Masuk</a>
-                <a href="register.php" class="text-center bg-ocean-600 text-white font-semibold px-4 py-2.5 rounded-full">Daftar</a>
+                <a href="login.php" class="text-center border border-ocean-600 text-ocean-600 font-semibold px-4 py-2.5 rounded-full">Login</a>
+                <a href="register.php" class="text-center bg-ocean-600 text-white font-semibold px-4 py-2.5 rounded-full">Register</a>
             </div>
         <?php endif; ?>
-        <a href="<?= h($WORDPRESS_URL) ?>" target="_blank" rel="noopener noreferrer"
-           class="block text-center bg-sunset-500 text-white font-semibold px-4 py-3 rounded-full">Arahkan ke WordPress</a>
-        <a href="admin/login.php" class="block text-center text-xs text-slate-400 mt-3">Login Admin</a>
     </div>
 </header>
 

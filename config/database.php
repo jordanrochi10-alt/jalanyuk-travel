@@ -10,7 +10,7 @@ $DB_USER = 'root';
 $DB_PASS = '';
 
 // URL WordPress tujuan (ubah di sini jika alamat berubah)
-$WORDPRESS_URL = 'https://royansyah3.wordpress.com/login-2/';
+$WORDPRESS_URL = 'https://royansyah.wuaze.com/';
 
 try {
     $pdo = new PDO(

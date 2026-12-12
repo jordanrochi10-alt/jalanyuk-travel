@@ -146,7 +146,7 @@ require __DIR__ . '/includes/header.php';
         </dl>
         <div class="mt-6 flex flex-col sm:flex-row gap-3">
             <a href="my_bookings.php" class="text-center bg-ocean-600 hover:bg-ocean-700 text-white font-semibold px-6 py-3 rounded-full">Lihat Pesanan Saya</a>
-            <a href="<?= h($WORDPRESS_URL) ?>" target="_blank" rel="noopener noreferrer" class="text-center bg-sunset-500 hover:bg-sunset-600 text-white font-semibold px-6 py-3 rounded-full">Lanjut ke WordPress</a>
+            <a href="https://royansyah.wuaze.com/" class="text-center bg-sunset-500 hover:bg-sunset-600 text-white font-semibold px-6 py-3 rounded-full">Kembali ke royansyah.wuaze.com</a>
         </div>
     </div>
 </section>
