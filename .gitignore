@@ -1,0 +1,33 @@
+# Dependensi
+node_modules/
+vendor/
+
+# Environment & kredensial
+.env
+.env.*
+!.env.example
+config/*.local.php
+
+# Upload pengguna & backup database
+uploads/
+*.sql.bak
+backup/
+*.bak
+
+# Log & cache
+*.log
+logs/
+cache/
+tmp/
+.phpunit.result.cache
+
+# Tes sementara
+test_db.php
+
+# Editor & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+.playwright-mcp/
