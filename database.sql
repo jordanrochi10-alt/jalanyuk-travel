@@ -4,6 +4,7 @@ USE `travel_db`;
 
 DROP TABLE IF EXISTS `bookings`;
 DROP TABLE IF EXISTS `packages`;
+DROP TABLE IF EXISTS `users`;
 DROP TABLE IF EXISTS `admins`;
 
 CREATE TABLE `admins` (
@@ -12,6 +13,17 @@ CREATE TABLE `admins` (
   `password_hash` VARCHAR(255) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_admins_username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `users` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `email` VARCHAR(150) NOT NULL,
+  `phone` VARCHAR(30) NOT NULL,
+  `password_hash` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_users_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `packages` (
@@ -31,6 +43,7 @@ CREATE TABLE `packages` (
 
 CREATE TABLE `bookings` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` INT UNSIGNED DEFAULT NULL,
   `package_id` INT UNSIGNED NOT NULL,
   `customer_name` VARCHAR(100) NOT NULL,
   `email` VARCHAR(150) NOT NULL,
@@ -41,8 +54,10 @@ CREATE TABLE `bookings` (
   `status` ENUM('pending','confirmed','cancelled') NOT NULL DEFAULT 'pending',
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
+  KEY `idx_bookings_user` (`user_id`),
   KEY `idx_bookings_package` (`package_id`),
   KEY `idx_bookings_status` (`status`),
+  CONSTRAINT `fk_bookings_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_bookings_package` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

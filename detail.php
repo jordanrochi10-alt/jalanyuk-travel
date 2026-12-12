@@ -25,11 +25,22 @@ if (!$package) {
     exit;
 }
 
-$errors = [];
-$old    = ['customer_name' => '', 'email' => '', 'phone' => '', 'travel_date' => '', 'guests' => '1'];
+$user    = current_user();
+$errors  = [];
+$old     = [
+    'customer_name' => $user['name'] ?? '',
+    'email'         => $user['email'] ?? '',
+    'phone'         => $user['phone'] ?? '',
+    'travel_date'   => '',
+    'guests'        => '1',
+];
 $minDate = (new DateTimeImmutable('+3 days'))->format('Y-m-d');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!$user) {
+        header('Location: login.php?auth=1&redirect=' . urlencode('detail.php?id=' . (int) $package['id']));
+        exit;
+    }
     if (!csrf_valid($_POST['csrf'] ?? null)) {
         $errors[] = 'Sesi formulir kedaluwarsa. Silakan muat ulang halaman dan coba lagi.';
     }
@@ -66,10 +77,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Total dihitung ulang di server; nilai dari browser tidak dipercaya.
         $total = (float) $package['price'] * $guests;
         $ins = $pdo->prepare(
-            'INSERT INTO bookings (package_id, customer_name, email, phone, travel_date, guests, total_price, status)
-             VALUES (:package_id, :name, :email, :phone, :travel_date, :guests, :total, \'pending\')'
+            'INSERT INTO bookings (user_id, package_id, customer_name, email, phone, travel_date, guests, total_price, status)
+             VALUES (:user_id, :package_id, :name, :email, :phone, :travel_date, :guests, :total, \'pending\')'
         );
         $ins->execute([
+            ':user_id'     => $user['id'],
             ':package_id'  => $package['id'],
             ':name'        => $old['customer_name'],
             ':email'       => $old['email'],
@@ -133,7 +145,7 @@ require __DIR__ . '/includes/header.php';
             <dt class="text-slate-500">Total</dt><dd class="col-span-2 font-bold text-sunset-600"><?= rupiah($success['total']) ?></dd>
         </dl>
         <div class="mt-6 flex flex-col sm:flex-row gap-3">
-            <a href="index.php" class="text-center bg-ocean-600 hover:bg-ocean-700 text-white font-semibold px-6 py-3 rounded-full">Kembali ke Beranda</a>
+            <a href="my_bookings.php" class="text-center bg-ocean-600 hover:bg-ocean-700 text-white font-semibold px-6 py-3 rounded-full">Lihat Pesanan Saya</a>
             <a href="<?= h($WORDPRESS_URL) ?>" target="_blank" rel="noopener noreferrer" class="text-center bg-sunset-500 hover:bg-sunset-600 text-white font-semibold px-6 py-3 rounded-full">Lanjut ke WordPress</a>
         </div>
     </div>
@@ -186,49 +198,63 @@ require __DIR__ . '/includes/header.php';
                 </div>
             <?php endif; ?>
 
-            <form id="booking-form" method="post" action="detail.php?id=<?= (int) $package['id'] ?>#booking-form"
-                  data-price="<?= h((string) (float) $package['price']) ?>" class="mt-5 space-y-4" novalidate>
-                <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
+            <?php if (!$user): ?>
+                <?php $detailRedirect = urlencode('detail.php?id=' . (int) $package['id']); ?>
+                <div class="mt-5 rounded-xl bg-ocean-50 border border-ocean-100 p-4 text-sm text-ocean-900">
+                    <p class="font-semibold">Masuk untuk memesan tiket</p>
+                    <p class="mt-1 text-xs text-slate-600 leading-relaxed">Untuk memesan paket wisata dan memantau status pesanan, silakan masuk atau daftar akun terlebih dahulu.</p>
+                </div>
+                <div class="mt-4 space-y-2.5">
+                    <a href="login.php?auth=1&redirect=<?= $detailRedirect ?>"
+                       class="block w-full text-center bg-ocean-600 hover:bg-ocean-700 text-white font-semibold py-3 rounded-full transition">Masuk ke Akun</a>
+                    <a href="register.php?redirect=<?= $detailRedirect ?>"
+                       class="block w-full text-center bg-sunset-500 hover:bg-sunset-600 text-white font-semibold py-3 rounded-full transition">Daftar Akun Baru</a>
+                </div>
+            <?php else: ?>
+                <form id="booking-form" method="post" action="detail.php?id=<?= (int) $package['id'] ?>#booking-form"
+                      data-price="<?= h((string) (float) $package['price']) ?>" class="mt-5 space-y-4" novalidate>
+                    <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
 
-                <div>
-                    <label for="customer_name" class="block text-sm font-medium mb-1">Nama Lengkap</label>
-                    <input id="customer_name" name="customer_name" type="text" required minlength="3" maxlength="100" autocomplete="name"
-                           value="<?= h($old['customer_name']) ?>" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ocean-500">
-                </div>
-                <div>
-                    <label for="email" class="block text-sm font-medium mb-1">Email</label>
-                    <input id="email" name="email" type="email" required maxlength="150" autocomplete="email"
-                           value="<?= h($old['email']) ?>" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ocean-500">
-                </div>
-                <div>
-                    <label for="phone" class="block text-sm font-medium mb-1">No. WhatsApp</label>
-                    <input id="phone" name="phone" type="tel" required inputmode="tel" placeholder="081234567890" autocomplete="tel"
-                           value="<?= h($old['phone']) ?>" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ocean-500">
-                </div>
-                <div>
-                    <label for="travel_date" class="block text-sm font-medium mb-1">Tanggal Berangkat</label>
-                    <input id="travel_date" name="travel_date" type="date" required min="<?= h($minDate) ?>"
-                           value="<?= h($old['travel_date']) ?>" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ocean-500">
-                </div>
-                <div>
-                    <label for="guests" class="block text-sm font-medium mb-1">Jumlah Orang</label>
-                    <div class="flex items-center gap-2">
-                        <button type="button" data-step="-1" aria-label="Kurangi" class="h-11 w-11 rounded-xl border border-slate-200 text-lg hover:bg-slate-50">&minus;</button>
-                        <input id="guests" name="guests" type="number" min="1" max="50" required value="<?= h($old['guests']) ?>"
-                               class="w-full text-center rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ocean-500">
-                        <button type="button" data-step="1" aria-label="Tambah" class="h-11 w-11 rounded-xl border border-slate-200 text-lg hover:bg-slate-50">+</button>
+                    <div>
+                        <label for="customer_name" class="block text-sm font-medium mb-1">Nama Lengkap</label>
+                        <input id="customer_name" name="customer_name" type="text" required minlength="3" maxlength="100" autocomplete="name"
+                               value="<?= h($old['customer_name']) ?>" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ocean-500">
                     </div>
-                </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium mb-1">Email</label>
+                        <input id="email" name="email" type="email" required maxlength="150" autocomplete="email"
+                               value="<?= h($old['email']) ?>" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                    </div>
+                    <div>
+                        <label for="phone" class="block text-sm font-medium mb-1">No. WhatsApp</label>
+                        <input id="phone" name="phone" type="tel" required inputmode="tel" placeholder="081234567890" autocomplete="tel"
+                               value="<?= h($old['phone']) ?>" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                    </div>
+                    <div>
+                        <label for="travel_date" class="block text-sm font-medium mb-1">Tanggal Berangkat</label>
+                        <input id="travel_date" name="travel_date" type="date" required min="<?= h($minDate) ?>"
+                               value="<?= h($old['travel_date']) ?>" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                    </div>
+                    <div>
+                        <label for="guests" class="block text-sm font-medium mb-1">Jumlah Orang</label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" data-step="-1" aria-label="Kurangi" class="h-11 w-11 rounded-xl border border-slate-200 text-lg hover:bg-slate-50">&minus;</button>
+                            <input id="guests" name="guests" type="number" min="1" max="50" required value="<?= h($old['guests']) ?>"
+                                   class="w-full text-center rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                            <button type="button" data-step="1" aria-label="Tambah" class="h-11 w-11 rounded-xl border border-slate-200 text-lg hover:bg-slate-50">+</button>
+                        </div>
+                    </div>
 
-                <div class="rounded-xl bg-ocean-50 p-4" aria-live="polite">
-                    <p id="summary-guests" class="text-xs text-slate-500"></p>
-                    <p class="text-sm text-slate-600">Total Harga</p>
-                    <p id="total-price" class="text-2xl font-bold text-ocean-700"><?= rupiah($package['price']) ?></p>
-                </div>
+                    <div class="rounded-xl bg-ocean-50 p-4" aria-live="polite">
+                        <p id="summary-guests" class="text-xs text-slate-500"></p>
+                        <p class="text-sm text-slate-600">Total Harga</p>
+                        <p id="total-price" class="text-2xl font-bold text-ocean-700"><?= rupiah($package['price']) ?></p>
+                    </div>
 
-                <button type="submit" class="w-full bg-sunset-500 hover:bg-sunset-600 disabled:opacity-60 text-white font-semibold py-3 rounded-full transition">Pesan Sekarang</button>
-                <p class="text-xs text-slate-400 text-center">Tanpa pembayaran di muka. Tim kami akan mengonfirmasi via WhatsApp.</p>
-            </form>
+                    <button type="submit" class="w-full bg-sunset-500 hover:bg-sunset-600 disabled:opacity-60 text-white font-semibold py-3 rounded-full transition">Pesan Sekarang</button>
+                    <p class="text-xs text-slate-400 text-center">Tanpa pembayaran di muka. Tim kami akan mengonfirmasi via WhatsApp.</p>
+                </form>
+            <?php endif; ?>
         </div>
     </aside>
 </section>

@@ -1,11 +1,22 @@
-// Toggle menu mobile
+// Toggle menu mobile & tutup otomatis saat tautan diklik
 (function () {
     var btn = document.getElementById('menu-btn');
     var menu = document.getElementById('mobile-menu');
     if (!btn || !menu) return;
-    btn.addEventListener('click', function () {
-        var open = menu.classList.toggle('hidden') === false;
+
+    function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
         btn.setAttribute('aria-expanded', String(open));
+    }
+
+    btn.addEventListener('click', function () {
+        setOpen(menu.classList.contains('hidden'));
+    });
+
+    menu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+            setOpen(false);
+        });
     });
 })();
 
